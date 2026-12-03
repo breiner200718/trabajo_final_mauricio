@@ -37,7 +37,7 @@ export class GeneradorReportePdfKit {
 
         const anchoUtil = doc.page.width - doc.page.margins.left - doc.page.margins.right;
         const xInicio = doc.page.margins.left;
-        const limiteInferior = doc.page.height - doc.page.margins.bottom - 18;
+        const limiteInferior = doc.page.height - doc.page.margins.bottom - 26;
 
         // Encabezado principal
         doc
@@ -203,8 +203,11 @@ export class GeneradorReportePdfKit {
         const totalPaginas = rango.count;
         for (let i = rango.start; i < rango.start + totalPaginas; i++) {
           doc.switchToPage(i);
-          const yLinea = doc.page.height - doc.page.margins.bottom + 4;
-          const yTexto = doc.page.height - doc.page.margins.bottom + 10;
+          const margenInferiorOriginal = doc.page.margins.bottom;
+          doc.page.margins.bottom = 0;
+
+          const yLinea = doc.page.height - margenInferiorOriginal - 14;
+          const yTexto = doc.page.height - margenInferiorOriginal - 6;
 
           doc
             .save()
@@ -224,6 +227,8 @@ export class GeneradorReportePdfKit {
               align: 'right',
               lineBreak: false
             });
+
+          doc.page.margins.bottom = margenInferiorOriginal;
         }
 
         doc.end();
