@@ -22,9 +22,9 @@ flowchart LR
 | Microservicio | Rama Git | Puerto local | Base de datos / Esquema | Plataforma | URL Pública |
 | :--- | :--- | :---: | :--- | :--- | :--- |
 | Documentación y SQL | `main` | — | Scripts en `parametrization/` | No se despliega | — |
-| Autenticación | `srv-autenticacion` | `3001` | Supabase · `authentication` | Render / Vercel | `https://<tu-url-auth>` |
-| Gestión de personal | `srv-gestion` | `3000` | Supabase · `personal_management` | Render / Vercel | `https://<tu-url-gestion>` |
-| Reportes en PDF | `srv-reportes` | `3002` | Sin base de datos propia | Render / Vercel | `https://<tu-url-reportes>` |
+| Autenticación | `srv-autenticacion` | `3001` | Supabase · `authentication` | Vercel | `https://srv-autenticacion.vercel.app` |
+| Gestión de personal | `srv-gestion` | `3000` | Supabase · `personal_management` | Vercel | `https://srv-gestion.vercel.app` |
+| Reportes en PDF | `srv-reportes` | `3002` | Sin base de datos propia | Vercel | `https://srv-reportes.vercel.app` |
 
 > Cada microservicio vive en una rama huérfana independiente (`srv-autenticacion`, `srv-gestion`, `srv-reportes`) con `package.json`, `.env.example`, `.gitignore`, `vercel.json` y `src/` en la raíz. Nunca comparten tablas ni se fusionan entre sí.
 
@@ -128,13 +128,13 @@ flowchart LR
 1. En [Google Cloud Console](https://console.cloud.google.com/) cree credenciales **OAuth 2.0 Client ID (Web application)**.
 2. Registre como **Authorized redirect URI**:
    - Local: `http://localhost:3001/api/auth/google/callback`
-   - Producción: `https://<tu-url-auth>/api/auth/google/callback`
+   - Producción: `https://srv-autenticacion.vercel.app/api/auth/google/callback`
 3. Agregue los correos de prueba en **OAuth consent screen → Test users** si la app está en modo Testing.
 
 ### Facebook OAuth 2.0
 1. En [Meta for Developers](https://developers.facebook.com/) cree una app con producto **Facebook Login**.
 2. En **Facebook Login → Settings → Valid OAuth Redirect URIs**, registre:
-   - Producción: `https://<tu-url-auth>/api/auth/facebook/callback` (para local use túnel HTTPS si Facebook no acepta `http://localhost`).
+   - Producción: `https://srv-autenticacion.vercel.app/api/auth/facebook/callback` (para local use túnel HTTPS si Facebook no acepta `http://localhost`).
 3. En modo desarrollo, agregue los usuarios de prueba en **App Roles**.
 
 ---

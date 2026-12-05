@@ -7,17 +7,17 @@
   "variable": [
     {
       "key": "auth_url",
-      "value": "https://tu-srv-autenticacion.onrender.com",
+      "value": "https://srv-autenticacion.vercel.app",
       "type": "string"
     },
     {
       "key": "gestion_url",
-      "value": "https://tu-srv-gestion.onrender.com",
+      "value": "https://srv-gestion.vercel.app",
       "type": "string"
     },
     {
       "key": "reportes_url",
-      "value": "https://tu-srv-reportes.onrender.com",
+      "value": "https://srv-reportes.vercel.app",
       "type": "string"
     },
     {
