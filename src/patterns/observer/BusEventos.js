@@ -25,14 +25,15 @@ export class BusEventos {
         const resultado = await observador.actualizar(nombreEvento, datos);
         resultados.push({ observador: observador.constructor.name, ok: true, resultado });
       } catch (error) {
+        const mensajeError = error?.message || error?.text || String(error);
         logger.error(`Error en observador para evento ${nombreEvento}`, {
           observador: observador.constructor.name,
-          detalle: error.message
+          detalle: mensajeError
         });
         resultados.push({
           observador: observador.constructor.name,
           ok: false,
-          error: error.message
+          error: mensajeError
         });
       }
     }
