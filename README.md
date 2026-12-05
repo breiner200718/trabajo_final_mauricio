@@ -1,6 +1,11 @@
 # Backend con Microservicios, OAuth 2.0 y Reportes en PDF
 
-Sistema backend desarrollado en **Node.js (>= 20.12)** y **Express** con arquitectura de tres microservicios independientes desplegables en **Render** o **Vercel**, base de datos **PostgreSQL en Supabase** (dos esquemas separados), autenticación con correo verificado (**EmailJS**), **OAuth 2.0 (Google y Facebook)**, autorización mediante **JWT (HS256)** y generación de reportes en **PDF** con **pdfkit**.
+Sistema backend desarrollado en **Node.js (>= 20.12)** y **Express** con arquitectura de tres microservicios independientes desplegados en **Vercel**, base de datos **PostgreSQL en Supabase** (dos esquemas separados), autenticación con correo verificado (**EmailJS**), **OAuth 2.0 (Google y Facebook)**, autorización mediante **JWT (HS256)** y generación de reportes en **PDF** con **pdfkit**.
+
+### URLs Públicas en Producción (Vercel)
+- **Autenticación (`srv-autenticacion`):** https://srv-autenticacion.vercel.app
+- **Gestión de personal (`srv-gestion`):** https://srv-gestion.vercel.app
+- **Reportes en PDF (`srv-reportes`):** https://srv-reportes.vercel.app
 
 ---
 
