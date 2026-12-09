@@ -26,7 +26,6 @@ function compararHashesSeguros(hexA, hexB) {
 }
 
 const PREFIJOS_REDIRECT_SEGUROS = [
-  'https://srv-autenticacion.vercel.app',
   'http://localhost:',
   'http://127.0.0.1:',
   'miapp://',
@@ -38,11 +37,16 @@ function validarRedirectOAuth(redirectTo) {
   const limpio = redirectTo.trim();
   if (!limpio) return null;
   if (limpio === env.appRedirectUrl) return limpio;
-  if (/^https:\/\/frontend-yeison(-[a-z0-9-]+)?\.vercel\.app(\/|$)/i.test(limpio)) {
-    return limpio;
-  }
   if (PREFIJOS_REDIRECT_SEGUROS.some((prefijo) => limpio.startsWith(prefijo))) {
     return limpio;
+  }
+  try {
+    const parsed = new URL(limpio);
+    if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app')) {
+      return limpio;
+    }
+  } catch {
+    return null;
   }
   return null;
 }

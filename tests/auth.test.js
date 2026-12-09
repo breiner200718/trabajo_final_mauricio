@@ -438,3 +438,23 @@ test('GET /api/auth/proveedores responde estado de configuracion OAuth', async (
   assert.equal(typeof res.data.google, 'boolean');
   assert.equal(typeof res.data.facebook, 'boolean');
 });
+
+test('GET /api/auth/google conserva redirect_to valido de Vercel en el parametro state', async () => {
+  const repos = crearReposMock();
+  env.google.clientId = 'test_client_id';
+  env.google.callbackUrl = 'https://srv-autenticacion.vercel.app/api/auth/google/callback';
+  const app = crearApp({ ...repos });
+
+  const destino = 'https://mi-frontend-personalizado.vercel.app/';
+  const res = await peticion(
+    app,
+    'GET',
+    `/api/auth/google?redirect_to=${encodeURIComponent(destino)}`
+  );
+  assert.equal(res.status, 302);
+  const loc = new URL(res.headers.location);
+  const state = loc.searchParams.get('state');
+  assert.ok(state.includes('.'));
+  const [, encoded] = state.split('.');
+  assert.equal(Buffer.from(encoded, 'base64url').toString('utf8'), destino);
+});
