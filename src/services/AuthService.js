@@ -25,6 +25,42 @@ function compararHashesSeguros(hexA, hexB) {
   return crypto.timingSafeEqual(Buffer.from(hexA, 'hex'), Buffer.from(hexB, 'hex'));
 }
 
+const PREFIJOS_REDIRECT_SEGUROS = [
+  'https://srv-autenticacion.vercel.app',
+  'http://localhost:',
+  'http://127.0.0.1:',
+  'miapp://',
+  'exp://'
+];
+
+function validarRedirectOAuth(redirectTo) {
+  if (!redirectTo || typeof redirectTo !== 'string') return null;
+  const limpio = redirectTo.trim();
+  if (!limpio) return null;
+  if (limpio === env.appRedirectUrl) return limpio;
+  if (/^https:\/\/frontend-yeison(-[a-z0-9-]+)?\.vercel\.app(\/|$)/i.test(limpio)) {
+    return limpio;
+  }
+  if (PREFIJOS_REDIRECT_SEGUROS.some((prefijo) => limpio.startsWith(prefijo))) {
+    return limpio;
+  }
+  return null;
+}
+
+function extraerRedirectDeState(stateRaw) {
+  if (!stateRaw || typeof stateRaw !== 'string' || !stateRaw.includes('.')) {
+    return null;
+  }
+  const [, encoded] = stateRaw.split('.');
+  if (!encoded) return null;
+  try {
+    const decodificado = Buffer.from(encoded, 'base64url').toString('utf8');
+    return validarRedirectOAuth(decodificado);
+  } catch {
+    return null;
+  }
+}
+
 export class AuthService {
   #cuentaRepository;
   #identidadRepository;
@@ -220,13 +256,17 @@ export class AuthService {
     };
   }
 
-  async iniciarOAuth(proveedor) {
+  async iniciarOAuth(proveedor, redirectTo = null) {
     const estrategia = this.#estrategias[proveedor];
     if (!estrategia) {
       throw new BadRequestError(`Proveedor OAuth no soportado: ${proveedor}`);
     }
 
-    const state = generarTokenAleatorio(24);
+    const redirectValidado = validarRedirectOAuth(redirectTo);
+    const tokenAleatorio = generarTokenAleatorio(24);
+    const state = redirectValidado
+      ? `${tokenAleatorio}.${Buffer.from(redirectValidado, 'utf8').toString('base64url')}`
+      : tokenAleatorio;
     const expiraEn = new Date(Date.now() + 10 * 60 * 1000);
 
     await this.#oauthRepository.guardarEstado({
@@ -249,8 +289,9 @@ export class AuthService {
       throw new BadRequestError('Faltan los parametros code o state en el callback OAuth');
     }
 
+    const stateRaw = String(query.state);
     const estadoValido = await this.#oauthRepository.consumirEstado({
-      stateHash: sha256(String(query.state)),
+      stateHash: sha256(stateRaw),
       proveedor
     });
 
@@ -278,8 +319,9 @@ export class AuthService {
       proveedor
     });
 
-    const separador = env.appRedirectUrl.includes('?') ? '&' : '?';
-    return `${env.appRedirectUrl}${separador}codigo=${encodeURIComponent(codigoOAuth)}`;
+    const destino = extraerRedirectDeState(stateRaw) || env.appRedirectUrl;
+    const separador = destino.includes('?') ? '&' : '?';
+    return `${destino}${separador}codigo=${encodeURIComponent(codigoOAuth)}`;
   }
 
   async #resolverOVincularCuentaOAuth(perfil) {

@@ -1,3 +1,5 @@
+import { env } from '../config/env.js';
+
 function escapeHtml(texto) {
   return String(texto)
     .replace(/&/g, '&amp;')
@@ -53,7 +55,7 @@ export class AuthController {
 
   googleIniciar = async (req, res, next) => {
     try {
-      const url = await this.#authService.iniciarOAuth('google');
+      const url = await this.#authService.iniciarOAuth('google', req.query?.redirect_to);
       return res.redirect(302, url);
     } catch (error) {
       return next(error);
@@ -71,7 +73,7 @@ export class AuthController {
 
   facebookIniciar = async (req, res, next) => {
     try {
-      const url = await this.#authService.iniciarOAuth('facebook');
+      const url = await this.#authService.iniciarOAuth('facebook', req.query?.redirect_to);
       return res.redirect(302, url);
     } catch (error) {
       return next(error);
@@ -171,5 +173,12 @@ export class AuthController {
     } catch (error) {
       return next(error);
     }
+  };
+
+  proveedores = async (req, res) => {
+    return res.status(200).json({
+      google: Boolean(env.google.clientId && env.google.clientSecret),
+      facebook: Boolean(env.facebook.appId && env.facebook.appSecret)
+    });
   };
 }

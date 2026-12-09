@@ -18,6 +18,7 @@ export function crearAuthRoutes(authController) {
 
   router.post('/oauth/token', authController.oauthToken);
   router.get('/oauth/resultado', authController.oauthResultado);
+  router.get('/proveedores', authController.proveedores);
 
   router.get('/perfil', authMiddleware, authController.perfil);
 

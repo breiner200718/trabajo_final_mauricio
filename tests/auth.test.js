@@ -428,3 +428,13 @@ test('Canje de codigo OAuth de un solo uso entrega JWT y no permite reuso', asyn
   });
   assert.equal(resReuso.status, 401);
 });
+
+test('GET /api/auth/proveedores responde estado de configuracion OAuth', async () => {
+  const repos = crearReposMock();
+  const app = crearApp({ ...repos });
+
+  const res = await peticion(app, 'GET', '/api/auth/proveedores');
+  assert.equal(res.status, 200);
+  assert.equal(typeof res.data.google, 'boolean');
+  assert.equal(typeof res.data.facebook, 'boolean');
+});
